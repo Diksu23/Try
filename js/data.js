@@ -3,7 +3,7 @@
 const CONFIG = {
   // URL Google Apps Script (berakhiran /exec). Boleh dikosongkan,
   // lalu diisi lewat menu Pengaturan di halaman.
-  formEndpoint: ""
+  formEndpoint: "https://script.google.com/macros/s/AKfycbx5Rc5o-xnkwPZpQP0nsCF54397-AGIHVa0wy_GZHzR3h-lxvXfob1R6yhCp-6dG6AvmQ/exec"
 };
 
 // Dipakai untuk menghitung harga bila pesanan belum punya harga.
