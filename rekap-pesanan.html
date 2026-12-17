@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rekap Pesanan | WedsSay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#2f3414;--mute:#6d7050;--olive:#6b7a2c;--bg:#f6f1da;--card:#fffdf0;--line:#e3dcb8;--gold:#f2c744}
+*{box-sizing:border-box}
+body{margin:0;font:400 .95rem/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{width:min(1200px,100% - 2rem);margin-inline:auto}
+header{background:var(--olive);color:#fffbe8;padding:1rem 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center}
+h1{font:800 1.5rem "Fraunces",Georgia,serif;margin:0;margin-right:auto}
+.sync{font-size:.8rem;font-weight:700;padding:.2rem .7rem;border-radius:99px;background:rgba(255,255,255,.18)}
+.sync.ok{background:#dcf1d8;color:#2d6a2d}.sync.err{background:#fbdde2;color:#a3263a}
+.btn{padding:.5rem 1rem;border-radius:99px;border:1.5px solid currentColor;background:transparent;font-weight:700;font-size:.85rem}
+header .btn:hover{background:#fffbe8;color:var(--olive)}
+.btn.fill{background:var(--olive);border-color:var(--olive);color:#fffbe8}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin:1.2rem 0}
+.card{text-align:left;padding:.9rem 1rem;border-radius:14px;border:2px solid transparent;background:var(--card);box-shadow:0 4px 14px rgba(60,70,20,.08)}
+.card[aria-pressed=true]{border-color:var(--ink)}
+.card b{display:block;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.card .n{font:800 1.9rem/1.1 "Fraunces",Georgia,serif}
+.card .rp{display:block;font-size:.82rem;opacity:.85}
+.s-all{background:var(--card)}
+.s-belum{color:#8a4a00;background:#fdebc8}.s-proses{color:#1f5f99;background:#dcebfa}
+.s-selesai{color:#2d6a2d;background:#dcf1d8}.s-tolak{color:#a3263a;background:#fbdde2}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
+.bar input,.bar select{padding:.55rem .9rem;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.bar input{flex:1 1 220px}
+#bulk{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.6rem .9rem;margin-bottom:.8rem;border-radius:12px;background:var(--ink);color:#fffbe8}
+#bulk[hidden]{display:none}
+#bulk .btn{padding:.3rem .8rem}
+td small,.mut{color:var(--mute);font-size:.8rem}
+a{color:var(--olive);font-weight:700}
+input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--olive)}
+.chip{display:inline-block;margin-top:.2rem;padding:.05rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700;background:#ebe7cd;color:var(--mute)}
+.chip.hot{background:#fbdde2;color:#a3263a}
+.note{max-width:220px;white-space:pre-wrap;word-break:break-word}
+.del{border:0;background:none;color:#a3263a;font-size:.8rem;padding:.2rem 0}
+#empty{padding:2.5rem 1rem;text-align:center;color:var(--mute)}
+dialog{border:0;border-radius:18px;width:min(480px,calc(100% - 2rem));padding:1.5rem;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(40,50,10,.35)}
+dialog::backdrop{background:rgba(47,52,20,.5)}
+dialog h2{font:800 1.3rem "Fraunces",Georgia,serif;margin:0 0 .8rem}
+dialog label{display:block;margin-bottom:.8rem;font-weight:700;font-size:.85rem}
+dialog input,dialog textarea{display:block;width:100%;margin-top:.25rem;padding:.6rem .8rem;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:400}
+.acts{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:#fffbe8;padding:.6rem 1.2rem;border-radius:99px;font-weight:700;transition:.35s;z-index:50;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.menu{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.menu .wrap{display:flex;flex-wrap:wrap;gap:.3rem;padding:.45rem 0}
+.menu button{border:0;background:transparent;padding:.5rem .9rem;border-radius:10px;font-weight:700;font-size:.88rem}
+.menu button:hover{background:var(--bg)}
+.step{margin:1.2rem 0 .5rem;font-weight:700;color:var(--mute);font-size:.88rem}
+.step b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--olive);color:#fffbe8;margin-right:.45rem}
+.all{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.88rem;padding:0 .4rem}
+.list{display:grid;gap:.6rem}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:.4rem 1rem;align-items:start;padding:.9rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px}
+.it.b-belum{border-left-color:#e9a63a}.it.b-proses{border-left-color:#3b86c9}.it.b-selesai{border-left-color:#48a048}.it.b-tolak{border-left-color:#c8475b;opacity:.7}
+.it .m{min-width:0}
+.it .t{display:flex;flex-wrap:wrap;gap:.1rem 1rem;color:var(--mute);font-size:.86rem;margin-top:.2rem}
+.it .note{max-width:none;margin-top:.3rem;font-size:.86rem}
+.it .r{display:grid;gap:.35rem;justify-items:end;text-align:right}
+.st{min-width:190px;padding:.5rem .8rem;border-radius:10px;border:2px solid currentColor;font-weight:700;font-size:.9rem;cursor:pointer}
+.st option{background:#fff;color:var(--ink)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.card.s-all{grid-column:1/-1}}
+@media(max-width:700px){
+ .it{grid-template-columns:auto 1fr}
+ .it .r{grid-column:1/-1;grid-template-columns:1fr auto;justify-items:stretch;align-items:center;text-align:left}
+ .it .r b{grid-column:1/-1}.st{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Rekap Pesanan</h1>
+  <span class="sync" id="sync">Mode lokal</span>
+</div></header>
+
+<nav class="menu" aria-label="Menu utama"><div class="wrap">
+  <button id="reload">🔄 Muat ulang data</button>
+  <button id="wa">➕ Tambah dari WhatsApp</button>
+  <button id="csv">⬇ Unduh rekap (CSV/Excel)</button>
+  <button id="set">⚙ Pengaturan</button>
+  <button id="help">❓ Cara pakai</button>
+</div></nav>
+
+<main class="wrap">
+  <p class="step"><b>1</b>Pilih kelompok pesanan</p>
+  <div class="cards">
+    <button class="card s-all" data-tab="all"><b>Semua pesanan</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-belum" data-tab="belum"><b>○ Belum membayar</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-proses" data-tab="proses"><b>◔ Proses</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-selesai" data-tab="selesai"><b>✓ Checklist</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-tolak" data-tab="tolak"><b>✕ Tolak</b><span class="n">0</span><span class="rp"></span></button>
+  </div>
+
+  <p class="step"><b>2</b>Cari dan urutkan</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Cari nama, nomor, tema, catatan" aria-label="Cari">
+    <select id="tm" aria-label="Filter tema"><option value="">Semua tema</option></select>
+    <select id="so" aria-label="Urutkan">
+      <option value="new">Urutkan: Terbaru masuk</option>
+      <option value="old">Terlama masuk</option>
+      <option value="acara">Tanggal acara terdekat</option>
+      <option value="status">Prioritas status</option>
+      <option value="nama">Nama A–Z</option>
+      <option value="harga">Harga tertinggi</option>
+    </select>
+    <label class="all"><input type="checkbox" id="all"> Pilih semua</label>
+  </div>
+
+  <div id="bulk" hidden>
+    <b id="bn"></b> Ubah status sekaligus:
+    <button class="btn" data-bulk="belum">Belum membayar</button>
+    <button class="btn" data-bulk="proses">Proses</button>
+    <button class="btn" data-bulk="selesai">✓ Checklist</button>
+    <button class="btn" data-bulk="tolak">Tolak</button>
+    <button class="btn" data-bulk="del" style="margin-left:auto">Hapus</button>
+  </div>
+
+  <p class="step"><b>3</b>Ubah status lewat kotak di sisi kanan tiap pesanan</p>
+  <div id="tb" class="list"></div>
+  <div id="empty" hidden></div>
+</main>
+
+<dialog id="dHelp"><form method="dialog">
+  <h2>Cara pakai</h2>
+  <ol>
+    <li>Pesanan dari formulir masuk otomatis. Klik <b>🔄 Muat ulang data</b> jika belum muncul.</li>
+    <li>Pilih kelompok di langkah 1, lalu klik kotak status pada pesanan: <b>Belum membayar → Proses → ✓ Checklist</b>, atau <b>Tolak</b>.</li>
+    <li>Centang beberapa pesanan untuk mengubah status atau menghapus sekaligus.</li>
+    <li>Klik nomor WhatsApp untuk langsung menghubungi pemesan.</li>
+    <li><b>⬇ Unduh rekap</b> menyimpan daftar yang sedang tampil ke file CSV (bisa dibuka di Excel).</li>
+  </ol>
+  <div class="acts"><button class="btn fill" value="x">Mengerti</button></div>
+</form></dialog>
+
+<dialog id="dSet"><form method="dialog" id="fSet">
+  <h2>Pengaturan sinkronisasi</h2>
+  <label>URL Google Apps Script<input id="u" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+  <label>Kunci admin<input id="k" type="password" autocomplete="off"></label>
+  <p class="mut">Kosongkan URL untuk memakai mode lokal (data hanya tersimpan di browser ini).</p>
+  <div class="acts"><button class="btn" value="x">Batal</button><button class="btn fill" id="saveSet" value="ok">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dWa"><form method="dialog">
+  <h2>Tambah dari pesan WhatsApp</h2>
+  <label>Tempel pesan pesanan<textarea id="wt" rows="9" placeholder="Nama pemesan: ...&#10;Nomor WhatsApp: ...&#10;Tema: ...&#10;Masa aktif: ...&#10;Total harga: ...&#10;Tanggal acara: ...&#10;Catatan: ..."></textarea></label>
+  <div class="acts"><button class="btn" value="x">Batal</button><button class="btn fill" id="saveWa" value="ok">Tambahkan</button></div>
+</form></dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ST={belum:"Belum membayar",proses:"Proses",selesai:"✓ Checklist (selesai)",tolak:"Tolak"},ORD=Object.keys(ST);
+const LS="rekap-pesanan-v1";
+let S={orders:[],url:"",key:""},tab="all",sel=new Set(),view=[],ok=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch{}
+if(!S.url&&typeof CONFIG!=="undefined")S.url=CONFIG.formEndpoint||"";
+
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>n?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n):"-";
+const price=o=>+o.harga||(()=>{try{const t=THEMES.find(x=>x.nama===o.tema),d=DURASI.find(x=>x.label===o.durasi);return t&&d?t.harga+d.tambah:0}catch{return 0}})();
+const waNum=p=>{p=String(p).replace(/\D/g,"");return p.startsWith("0")?"62"+p.slice(1):p.startsWith("8")?"62"+p:p};
+const fd=(s,o)=>{const d=new Date(s);return isNaN(d)?"-":d.toLocaleDateString("id-ID",o||{day:"numeric",month:"short",year:"numeric"})};
+const left=s=>{if(!s)return NaN;const a=new Date(s+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)};
+const ft=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})};
+const norm=o=>({...o,tanggal:String(o.tanggal||"").slice(0,10),status:ST[o.status]?o.status:"belum"});
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3200)};
+
+/* ---------- Sinkronisasi Google Apps Script ---------- */
+async function api(b){
+  const r=await fetch(S.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...b,key:S.key})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"Gagal");return j;
+}
+async function load(quiet){
+  if(!S.url){render();return}
+  try{
+    const r=await fetch(`${S.url}?action=list&key=${encodeURIComponent(S.key)}`),j=await r.json();
+    if(!j.ok)throw new Error(j.error||"Gagal");
+    S.orders=j.orders.map(norm);save();ok=true;if(!quiet)toast("Data dimuat")
+  }catch(e){ok=false;toast("Gagal memuat: "+e.message)}
+  render();
+}
+async function setStatus(ids,st){
+  const prev=new Map(S.orders.filter(o=>ids.includes(o.id)).map(o=>[o.id,o.status]));
+  S.orders.forEach(o=>{if(prev.has(o.id))o.status=st});save();render();
+  if(!S.url)return;
+  try{await api({action:"status",ids,status:st})}
+  catch(e){S.orders.forEach(o=>{if(prev.has(o.id))o.status=prev.get(o.id)});save();render();toast("Gagal menyimpan ke server: "+e.message)}
+}
+async function del(ids){
+  if(!confirm(`Hapus ${ids.length} pesanan? Tindakan ini tidak bisa dibatalkan.`))return;
+  try{
+    if(S.url)await api({action:"delete",ids});
+    S.orders=S.orders.filter(o=>!ids.includes(o.id));ids.forEach(i=>sel.delete(i));save();render();
+  }catch(e){toast("Gagal menghapus: "+e.message)}
+}
+async function addWa(txt){
+  const g=k=>((txt.match(new RegExp(k+"\\s*:\\s*(.+)","i"))||[])[1]||"").trim();
+  const o={nama:g("Nama pemesan"),wa:g("Nomor WhatsApp"),tema:g("Tema"),durasi:g("Masa aktif"),catatan:g("Catatan").replace(/^-$/,""),harga:+g("Total harga").replace(/\D/g,"")||0};
+  const BL=["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];
+  const m=g("Tanggal acara").match(/(\d{1,2})\s+(\p{L}+)\s+(\d{4})/u),mi=m?BL.indexOf(m[2].toLowerCase()):-1;
+  o.tanggal=mi>=0?`${m[3]}-${String(mi+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`:"";
+  if(!o.nama)throw new Error("Format pesan tidak dikenali");
+  if(S.url){const j=await api({action:"add",...o});S.orders.push(norm(j.order))}
+  else S.orders.push(norm({id:"L"+Date.now().toString(36),ts:new Date().toISOString(),...o,status:"belum"}));
+  save();render();toast("Pesanan ditambahkan");
+}
+
+/* ---------- Tampilan ---------- */
+function render(){
+  const A=S.orders,sum=l=>l.reduce((a,o)=>a+price(o),0);
+  $$(".card").forEach(c=>{const k=c.dataset.tab,l=k==="all"?A:A.filter(o=>o.status===k);$(".n",c).textContent=l.length;$(".rp",c).textContent=rp(sum(l))||"-";c.setAttribute("aria-pressed",k===tab)});
+
+  const tm=$("#tm"),cur=tm.value,temas=[...new Set(A.map(o=>o.tema).filter(Boolean))].sort();
+  tm.innerHTML='<option value="">Semua tema</option>'+temas.map(t=>`<option${t===cur?" selected":""}>${esc(t)}</option>`).join("");
+
+  const q=$("#q").value.toLowerCase(),so=$("#so").value;
+  const ev=o=>{const d=left(o.tanggal);return isNaN(d)?1e9:d>=0?d:1e5-d};
+  const ts=o=>new Date(o.ts)||0;
+  const cmp={new:(a,b)=>ts(b)-ts(a),old:(a,b)=>ts(a)-ts(b),acara:(a,b)=>ev(a)-ev(b),
+    status:(a,b)=>ORD.indexOf(a.status)-ORD.indexOf(b.status)||ts(b)-ts(a),
+    nama:(a,b)=>a.nama.localeCompare(b.nama,"id"),harga:(a,b)=>price(b)-price(a)}[so];
+  view=A.filter(o=>(tab==="all"||o.status===tab)&&(!cur||o.tema===cur)&&(!q||[o.nama,o.wa,o.tema,o.catatan].join(" ").toLowerCase().includes(q))).sort(cmp);
+
+  const ids=new Set(A.map(o=>o.id));sel.forEach(i=>{if(!ids.has(i))sel.delete(i)});
+  $("#tb").innerHTML=view.map(o=>{
+    const d=left(o.tanggal),hot=d<=7&&(o.status==="belum"||o.status==="proses");
+    const chip=isNaN(d)?"":` <span class="chip${hot?" hot":""}">${d<0?"Sudah lewat":d===0?"Hari ini":"H-"+d}</span>`;
+    return `<div class="it b-${o.status}" data-id="${esc(o.id)}">
+      <input type="checkbox" class="ck" ${sel.has(o.id)?"checked":""} aria-label="Pilih ${esc(o.nama)}">
+      <div class="m"><b>${esc(o.nama)}</b> · <a href="https://wa.me/${waNum(o.wa)}" target="_blank" rel="noopener">${esc(o.wa)}</a>
+        <div class="t"><span>🎨 ${esc(o.tema)} (${esc(o.durasi)})</span><span>📅 Acara: ${o.tanggal?fd(o.tanggal+"T00:00:00"):"-"}${chip}</span><span>🕒 Masuk: ${fd(o.ts,{day:"numeric",month:"short"})}, ${ft(o.ts)}</span></div>
+        ${o.catatan?`<div class="note">📝 ${esc(o.catatan)}</div>`:""}</div>
+      <div class="r"><b>${rp(price(o))}</b>
+        <select class="st s-${o.status}" aria-label="Status pesanan ${esc(o.nama)}">${ORD.map(k=>`<option value="${k}"${o.status===k?" selected":""}>${ST[k]}</option>`).join("")}</select>
+        <button class="del" data-del>Hapus</button></div></div>`}).join("");
+
+  const em=$("#empty");em.hidden=view.length>0;
+  em.textContent=A.length?"Tidak ada pesanan yang cocok dengan filter.":"Belum ada pesanan. Hubungkan Google Apps Script di Pengaturan, atau tempel pesan WhatsApp.";
+  $("#all").checked=view.length>0&&view.every(o=>sel.has(o.id));
+  $("#bulk").hidden=!sel.size;$("#bn").textContent=sel.size+" dipilih";
+  const sy=$("#sync");sy.className="sync"+(ok===true?" ok":ok===false?" err":"");
+  sy.textContent=!S.url?"Mode lokal":ok===true?"Tersinkron":ok===false?"Gagal sinkron":"Menyambung…";
+}
+
+/* ---------- Interaksi ---------- */
+$$(".card").forEach(c=>c.onclick=()=>{tab=c.dataset.tab;render()});
+["#q","#tm","#so"].forEach(s=>$(s).addEventListener("input",render));
+$("#tb").addEventListener("click",e=>{
+  if(e.target.closest("[data-del]"))del([e.target.closest(".it").dataset.id]);
+});
+$("#tb").addEventListener("change",e=>{
+  const id=e.target.closest(".it").dataset.id;
+  if(e.target.classList.contains("st"))setStatus([id],e.target.value);
+  else if(e.target.classList.contains("ck")){e.target.checked?sel.add(id):sel.delete(id);render()}
+});
+$("#all").onchange=e=>{view.forEach(o=>e.target.checked?sel.add(o.id):sel.delete(o.id));render()};
+$("#bulk").addEventListener("click",e=>{
+  const b=e.target.closest("[data-bulk]");if(!b)return;const ids=[...sel];
+  if(b.dataset.bulk==="del")del(ids);else{setStatus(ids,b.dataset.bulk);sel.clear()}
+});
+$("#reload").onclick=()=>S.url?load():toast("Mode lokal: tidak ada server untuk dimuat");
+$("#set").onclick=()=>{$("#u").value=S.url;$("#k").value=S.key;$("#dSet").showModal()};
+$("#fSet").addEventListener("submit",e=>{
+  if(e.submitter&&e.submitter.value==="ok"){S.url=$("#u").value.trim();S.key=$("#k").value;ok=null;save();render();load()}
+});
+$("#wa").onclick=()=>{$("#wt").value="";$("#dWa").showModal()};
+$("#saveWa").onclick=async e=>{
+  const t=$("#wt").value;
+  try{await addWa(t)}catch(err){e.preventDefault();toast(err.message)}
+};
+$("#csv").onclick=()=>{
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Masuk","Nama","WhatsApp","Tema","Masa aktif","Tanggal acara","Harga","Catatan","Status"],
+    ...view.map(o=>[o.ts,o.nama,`="${o.wa}"`,o.tema,o.durasi,o.tanggal,price(o),o.catatan,ST[o.status]])];
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));
+  a.download="rekap-pesanan.csv";a.click();URL.revokeObjectURL(a.href);
+};
+
+$("#help").onclick=()=>$("#dHelp").showModal();
+render();
+if(S.url)load(true);
+setInterval(()=>{if(S.url&&!document.hidden)load(true)},60000);
+</script>
+</body>
+</html>
