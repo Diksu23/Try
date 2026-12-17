@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Rekap dan pengelolaan pesanan WedsSay.">
+<meta name="theme-color" content="#6b7a2c">
+<title>Rekap Pesanan | WedsSay</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@800&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Rekap Pesanan</h1>
+  <span class="sync" id="sync">Mode lokal</span>
+</div></header>
+
+<nav class="menu" aria-label="Menu utama"><div class="wrap">
+  <button id="reload">🔄 Muat ulang data</button>
+  <button id="wa">➕ Tambah dari WhatsApp</button>
+  <button id="csv">⬇ Unduh rekap (CSV/Excel)</button>
+  <button id="set">⚙ Pengaturan</button>
+  <button id="help">❓ Cara pakai</button>
+</div></nav>
+
+<main class="wrap">
+  <p class="step"><b>1</b>Pilih kelompok pesanan</p>
+  <div class="cards">
+    <button class="card s-all" data-tab="all"><b>Semua pesanan</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-belum" data-tab="belum"><b>○ Belum membayar</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-proses" data-tab="proses"><b>◔ Proses</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-selesai" data-tab="selesai"><b>✓ Checklist</b><span class="n">0</span><span class="rp"></span></button>
+    <button class="card s-tolak" data-tab="tolak"><b>✕ Tolak</b><span class="n">0</span><span class="rp"></span></button>
+  </div>
+
+  <p class="step"><b>2</b>Cari dan urutkan</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Cari nama, nomor, tema, catatan" aria-label="Cari">
+    <select id="tm" aria-label="Filter tema"><option value="">Semua tema</option></select>
+    <select id="so" aria-label="Urutkan">
+      <option value="new">Urutkan: Terbaru masuk</option>
+      <option value="old">Terlama masuk</option>
+      <option value="acara">Tanggal acara terdekat</option>
+      <option value="status">Prioritas status</option>
+      <option value="nama">Nama A–Z</option>
+      <option value="harga">Harga tertinggi</option>
+    </select>
+    <label class="all"><input type="checkbox" id="all"> Pilih semua</label>
+  </div>
+
+  <div id="bulk" hidden>
+    <b id="bn"></b> Ubah status sekaligus:
+    <button class="btn" data-bulk="belum">Belum membayar</button>
+    <button class="btn" data-bulk="proses">Proses</button>
+    <button class="btn" data-bulk="selesai">✓ Checklist</button>
+    <button class="btn" data-bulk="tolak">Tolak</button>
+    <button class="btn push" data-bulk="del">Hapus</button>
+  </div>
+
+  <p class="step"><b>3</b>Ubah status lewat kotak di sisi kanan tiap pesanan</p>
+  <div id="tb" class="list"></div>
+  <div id="empty" hidden></div>
+</main>
+
+<dialog id="dHelp"><form method="dialog">
+  <h2>Cara pakai</h2>
+  <ol>
+    <li>Pesanan dari formulir masuk otomatis. Klik <b>🔄 Muat ulang data</b> jika belum muncul.</li>
+    <li>Pilih kelompok di langkah 1, lalu klik kotak status pada pesanan: <b>Belum membayar → Proses → ✓ Checklist</b>, atau <b>Tolak</b>.</li>
+    <li>Centang beberapa pesanan untuk mengubah status atau menghapus sekaligus.</li>
+    <li>Klik nomor WhatsApp untuk langsung menghubungi pemesan.</li>
+    <li><b>⬇ Unduh rekap</b> menyimpan daftar yang sedang tampil ke file CSV (bisa dibuka di Excel).</li>
+  </ol>
+  <div class="acts"><button class="btn fill" value="x">Mengerti</button></div>
+</form></dialog>
+
+<dialog id="dSet"><form method="dialog" id="fSet">
+  <h2>Pengaturan sinkronisasi</h2>
+  <label>URL Google Apps Script<input id="u" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+  <label>Kunci admin<input id="k" type="password" autocomplete="off"></label>
+  <p class="mut">Kosongkan URL untuk memakai mode lokal (data hanya tersimpan di browser ini).</p>
+  <div class="acts"><button class="btn" value="x">Batal</button><button class="btn fill" id="saveSet" value="ok">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dWa"><form method="dialog">
+  <h2>Tambah dari pesan WhatsApp</h2>
+  <label>Tempel pesan pesanan<textarea id="wt" rows="9" placeholder="Nama pemesan: ...&#10;Nomor WhatsApp: ...&#10;Tema: ...&#10;Masa aktif: ...&#10;Total harga: ...&#10;Tanggal acara: ...&#10;Catatan: ..."></textarea></label>
+  <div class="acts"><button class="btn" value="x">Batal</button><button class="btn fill" id="saveWa" value="ok">Tambahkan</button></div>
+</form></dialog>
+
+<div id="toast" role="status"></div>
+
+<noscript><p class="nojs">Aktifkan JavaScript di browser untuk memakai halaman ini.</p></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
